@@ -621,8 +621,8 @@ function EntryCard({ entry: e, defaultOpen, editForm, allFolders, onDelete, onEd
   const noQuoteHint = quote === null ? (QUOTE_PROXY ? `Geen koers voor ${yahooSymbol(e)}. Klopt de beurs?` : "Buitenlandse koersen vereisen de koers-worker") : null;
 
   const shown = tlFilter === "all" ? items : items.filter(i => i.tf === tlFilter);
-  // Per timeframe gegroepeerd (Maand → Week → Dag → …), binnen elke groep nieuwste bovenaan
-  const groups = [...TIMEFRAMES.map(t => t.id), null]
+  // Per timeframe gegroepeerd, laagste timeframe eerst (… → Dag → Week → Maand), binnen elke groep nieuwste bovenaan
+  const groups = [...TIMEFRAMES.map(t => t.id).reverse(), null]
     .filter(t => tlFilter === "all" || t === tlFilter)
     .map(t => ({ tf: t, items: items.filter(i => (i.tf || null) === t) }))
     .filter(g => g.items.length > 0);
@@ -690,7 +690,7 @@ function EntryCard({ entry: e, defaultOpen, editForm, allFolders, onDelete, onEd
       <div className="tl-bar">
         <span className="tl-title">Tijdlijn</span>
         <button className=${"chip" + (tlFilter === "all" ? " on" : "")} onClick=${() => setTlFilter("all")}>Alle (${items.length})</button>
-        ${tfs.map(t => {
+        ${[...tfs].reverse().map(t => {
           const info = tfInfo(t);
           const n = items.filter(i => i.tf === t).length;
           return html`<button key=${t} className=${"chip" + (tlFilter === t ? " on" : "")} style=${{ "--c": info.color }}
